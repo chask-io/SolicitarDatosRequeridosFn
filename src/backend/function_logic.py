@@ -184,6 +184,7 @@ class FunctionBackend:
             "resume_context": {
                 "operator_turn_uuid": str(event.event_id),
                 "tool_call_id": tool_call.get("id"),
+                "request_event_uuid": str(event.event_id),
             },
             "idempotency_key": self._required_string(args, "idempotency_key"),
             "schema_revision": schema_revision,
