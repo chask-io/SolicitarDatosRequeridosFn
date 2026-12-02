@@ -68,8 +68,25 @@ def valid_args():
 def test_build_payload_normalizes_types_and_resume_context():
     payload = FunctionBackend(event(valid_args()))._build_payload(valid_args())
     assert payload["fields"][0]["type"] == "seleccion"
-    assert payload["resume_context"] == {"operator_turn_uuid": "turn-uuid", "tool_call_id": "call-1"}
+    assert payload["resume_context"] == {
+        "operator_turn_uuid": "turn-uuid",
+        "tool_call_id": "call-1",
+        "request_event_uuid": "turn-uuid",
+    }
     assert payload["pipeline_id"] == 11233
+
+
+def test_resume_context_uses_invocation_event_uuid_not_tool_args():
+    args = valid_args()
+    args["request_event_uuid"] = "forged-client-origin"
+
+    payload = FunctionBackend(event(args))._build_payload(args)
+
+    assert payload["resume_context"] == {
+        "operator_turn_uuid": "turn-uuid",
+        "tool_call_id": "call-1",
+        "request_event_uuid": "turn-uuid",
+    }
 
 
 def test_build_payload_accepts_documented_sku_example():
@@ -255,7 +272,11 @@ def test_process_request_calls_existing_endpoint(monkeypatch):
             "validation_hints": {},
         }],
         "authorized_root_node_ids": ["lookup-node"],
-        "resume_context": {"operator_turn_uuid": "turn-uuid", "tool_call_id": "call-1"},
+        "resume_context": {
+            "operator_turn_uuid": "turn-uuid",
+            "tool_call_id": "call-1",
+            "request_event_uuid": "turn-uuid",
+        },
         "idempotency_key": "required-data:turn-uuid:sku:v1",
         "schema_revision": 1,
         "contract_version": 1,
